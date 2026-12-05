@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pairing Sorter · tripleS</title>
+<style>
+:root{--ink:#17151b;--muted:#77717f;--bg:#fff;--soft:#f5f3f7;--line:#e7e3eb;--pink:#e8cfe1;--accent:#a66c9e;--gold:#f6bd35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}button{font:inherit;cursor:pointer}
+header{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1180px)/2));}
+.logo{font-size:20px;font-weight:900;letter-spacing:-1px}.logo span{color:var(--accent)}.header-btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 13px;color:var(--muted)}
+main{max-width:1180px;margin:auto;padding:36px 24px 70px}.page{display:none}.page.active{display:block}
+h1{font-size:clamp(34px,5vw,58px);letter-spacing:-2px;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 30px;font-size:16px}
+.member-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 14px}
+.member{border:0;background:white;padding:8px 4px 12px;border-radius:15px;color:var(--ink);font-weight:750;display:flex;align-items:center;flex-direction:column;gap:10px;min-width:0}
+.member:hover{background:var(--soft);transform:translateY(-2px)}.portrait{width:min(100%,124px);aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#e6e5eb,#c9c6d2);display:grid;place-items:center;overflow:hidden;color:#5d5665;font-size:28px;font-weight:800}.portrait img{width:100%;height:100%;object-fit:cover}.member-name{text-align:center;font-size:15px;line-height:1.25}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}.back{border:1px solid var(--line);background:white;border-radius:10px;padding:10px 14px}
+.progress-wrap{max-width:540px;margin:0 auto 28px}.progress-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px}.bar{height:8px;border-radius:20px;background:var(--soft);overflow:hidden}.bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.battle-heading{text-align:center;margin:0 0 24px;font-size:clamp(24px,3.6vw,38px);letter-spacing:-1px}
+.battle{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);gap:18px;align-items:center;max-width:930px;margin:auto}
+.pair-choice{border:3px solid #17151b;border-radius:16px;background:white;padding:0 0 16px;overflow:hidden;transition:.15s}.pair-choice:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 10px 30px #00000012}
+.pair-photo{height:clamp(210px,32vw,390px);background:linear-gradient(135deg,#eeebf1,#d9d4df);display:flex;align-items:center;justify-content:center;gap:0;overflow:hidden}.mini-person{width:50%;height:100%;display:grid;place-items:center;font-size:clamp(28px,5vw,56px);font-weight:800;color:#777080;background:linear-gradient(145deg,#e5e1e9,#c7c2d0)}.mini-person:nth-child(2){background:linear-gradient(145deg,#d9d3df,#eeeaf2);border-left:2px solid #fff}.pair-name{font-size:clamp(16px,2vw,23px);font-weight:800;text-align:center;padding:15px 8px 0;min-height:70px;display:grid;place-items:center}
+.vs{font-size:24px;font-weight:500;text-align:center;color:#777}.helper{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}
+.result-list{max-width:850px;margin:28px auto 0;display:grid;gap:10px}.result-item{display:flex;align-items:center;gap:15px;padding:12px 16px;border:1px solid var(--line);border-radius:13px}.rank{font-size:22px;font-weight:900;width:38px;text-align:center}.rank.gold{color:#c18a08}.rank.silver{color:#8b8994}.rank.bronze{color:#a76a42}.result-pair{font-weight:750}.result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:26px 0}.primary{background:#17151b;color:white;border:1px solid #17151b;border-radius:11px;padding:12px 18px;font-weight:750}.secondary{background:white;border:1px solid var(--line);border-radius:11px;padding:12px 18px}
+.empty-note{color:var(--muted);font-size:13px;margin-top:25px;text-align:center}
+@media(max-width:850px){.member-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){header{height:60px}main{padding:26px 15px 50px}.member-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 6px}.portrait{width:min(100%,100px)}.member-name{font-size:13px}.battle{grid-template-columns:1fr;gap:12px;max-width:400px}.vs{font-size:18px}.pair-photo{height:230px}.pair-choice{border-width:2px}.topline{align-items:flex-start}.topline h1{font-size:32px}}
+</style></head>
+<body>
+<header><div class="logo">♡ pair<span>sorter</span></div><button class="header-btn" id="homeBtn">Member selection</button></header>
+<main>
+<section class="page active" id="membersPage">
+<h1>Pick member</h1><p class="sub">Choose whose pairings you want to rank.</p>
+<div class="member-grid" id="memberGrid"></div>
+</section>
+<section class="page" id="battlePage">
+<div class="topline"><button class="back" id="battleBack">← Members</button><div style="text-align:right;color:var(--muted);font-size:13px" id="selectedLabel"></div></div>
+<div class="progress-wrap"><div class="progress-label"><span>Sorting progress</span><span id="progressText">0 comparisons</span></div><div class="bar"><i id="progressBar"></i></div></div>
+<h1 class="battle-heading">Which pairing do you prefer?</h1>
+<div class="battle">
+<button class="pair-choice" id="leftPick"><div class="pair-photo" id="leftPhoto"></div><div class="pair-name" id="leftName"></div></button>
+<div class="vs">VS</div>
+<button class="pair-choice" id="rightPick"><div class="pair-photo" id="rightPhoto"></div><div class="pair-name" id="rightName"></div></button>
+</div>
+<p class="helper">Choose the pairing you like more. Your choices build the final ranking.</p>
+</section>
+<section class="page" id="resultsPage">
+<div class="topline"><button class="back" id="resultBack">← Members</button><div style="text-align:right;color:var(--muted);font-size:13px" id="resultLabel"></div></div>
+<h1>Pairing Ranking</h1><p class="sub" id="resultSub">Your favorite pairings, ranked.</p>
+<div class="result-list" id="resultList"></div>
+<div class="result-actions"><button class="primary" id="rankAgain">Rank this member again</button><button class="secondary" id="chooseAnother">Choose another member</button></div>
+</section>
+</main>
+<script>
+const members = ["Yoon Seoyeon", "Jeong Hyerin", "Lee Jiwo", "Kim Chaeyeon", "Kim Yooyeon", "Kim Soomin", "Kim Nakyoung", "Gong Yubin", "Yamada Kaede", "Seo Dahyun", "Kamimoto Kotone", "Kwak Yeonji", "Hsu Nien Tzu", "Park Sohyun", "Zhou Xinyu", "Koma Mayu", "Kawakami Lynn", "Joobin", "Jeong Hayeon", "Park Shion", "Kim Chaewon", "Sullin", "SeoAh", "Jiyeon"];
+const $=id=>document.getElementById(id);
+let selected=-1, work=null, comparisons=0;
+const storageKey='triples-pair-sorter-beta-v1';
+let allResults={};try{allResults=JSON.parse(localStorage.getItem(storageKey)||'{}')}catch(e){}
+function initials(name){return name.split(' ').map(x=>x[0]).join('').slice(0,2)}
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active')}
+function save(){localStorage.setItem(storageKey,JSON.stringify(allResults))}
+function makeMemberGrid(){
+ $('memberGrid').innerHTML='';
+ members.forEach((name,i)=>{
+  const b=document.createElement('button');b.className='member';
+  b.innerHTML=`<div class="portrait">${initials(name)}</div><div class="member-name">${name}</div>`;
+  b.onclick=()=>startMember(i);$('memberGrid').appendChild(b);
+ });
+}
+function makePairings(memberIndex){return members.map((name,i)=>({id:i,name:`${members[memberIndex]} × ${name}`})).filter(x=>x.id!==memberIndex)}
+function startMember(i){
+ selected=i;comparisons=0;
+ const saved=allResults[i];
+ if(saved && saved.ranking && saved.ranking.length===23){renderResults(saved.ranking);return}
+ const items=makePairings(i);
+ // Interactive binary-insertion sort: efficient ranking with roughly 70-90 comparisons.
+ work={items,sorted:[items[0]],next:1,low:0,high:1,mid:0};
+ $('selectedLabel').textContent=members[i]+' · 23 pairings';
+ show('battlePage');nextComparison();
+}
+function nextComparison(){
+ if(!work)return;
+ if(work.next>=work.items.length){finish();return}
+ if(work.low>=work.high){work.sorted.splice(work.low,0,work.items[work.next]);work.next++;work.low=0;work.high=work.sorted.length;nextComparison();return}
+ work.mid=Math.floor((work.low+work.high)/2);
+ const challenger=work.items[work.next], opponent=work.sorted[work.mid];
+ $('leftName').textContent=challenger.name;$('rightName').textContent=opponent.name;
+ drawPair('leftPhoto',challenger);drawPair('rightPhoto',opponent);
+ $('progressText').textContent=`${comparisons} comparisons · ${work.next} of 23 pairings sorted`;
+ $('progressBar').style.width=(work.next/23*100)+'%';
+}
+function drawPair(id,pair){
+ const holder=$(id);holder.innerHTML='';
+ // Portrait placeholders for the beta; replace with member image assets in a later version.
+ const a=document.createElement('div'),b=document.createElement('div');a.className='mini-person';b.className='mini-person';
+ const memberA=members[selected],memberB=members[pair.id];
+ a.textContent=initials(memberA);b.textContent=initials(memberB);
+ holder.append(a,b);
+}
+function choose(side){
+ if(!work)return;
+ comparisons++;
+ if(side==='left')work.high=work.mid;else work.low=work.mid+1;
+ nextComparison();
+}
+$('leftPick').onclick=()=>choose('left');$('rightPick').onclick=()=>choose('right');
+function finish(){
+ const ranking=work.sorted.map(x=>x.id);
+ allResults[selected]={ranking,comparisons,completedAt:Date.now()};save();
+ renderResults(ranking);
+}
+function renderResults(ranking){
+ $('resultLabel').textContent=members[selected]+' · completed ranking';
+ $('resultSub').textContent=`Your ${members[selected]} pairings, from favorite to least favorite.`;
+ $('resultList').innerHTML=ranking.map((id,index)=>{
+  const cls=index===0?'gold':index===1?'silver':index===2?'bronze':'';
+  return `<div class="result-item"><div class="rank ${cls}">${index+1}</div><div class="result-pair">${members[selected]} × ${members[id]}</div></div>`;
+ }).join('');
+ show('resultsPage');
+}
+function goHome(){work=null;show('membersPage')}
+$('battleBack').onclick=goHome;$('resultBack').onclick=goHome;$('chooseAnother').onclick=goHome;
+$('homeBtn').onclick=goHome;
+$('rankAgain').onclick=()=>{delete allResults[selected];save();startMember(selected)};
+makeMemberGrid();
+</script></body></html>
